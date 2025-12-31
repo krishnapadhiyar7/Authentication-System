@@ -1,0 +1,53 @@
+import { createContext, useEffect, useState } from "react";
+import axios from "axios";
+
+export const AppContext = createContext();
+
+export const AppContextProvider = ({ children }) => {
+  axios.defaults.withCredentials = true;
+
+  const backendUrl = import.meta.env.VITE_BACKEND_URL;
+  const [isLoggedin, setIsLoggedIn] = useState(false);
+  const [userData, setUserData] = useState(null);
+
+  const getAuthState = async () => {
+    try {
+      const { data } = await axios.get(
+        backendUrl + "/api/auth/is-auth"
+      );
+      setIsLoggedIn(data.success);
+    } catch {
+      setIsLoggedIn(false);
+    }
+  };
+
+  const getUserData = async () => {
+    try {
+      const { data } = await axios.get(
+        backendUrl + "/api/user/data"
+      );
+      if (data.success) setUserData(data.userData);
+    } catch {
+      setUserData(null);
+    }
+  };
+
+  useEffect(() => {
+    getAuthState();
+  }, []);
+
+  return (
+    <AppContext.Provider
+      value={{
+        backendUrl,
+        isLoggedin,
+        setIsLoggedIn,
+        userData,
+        setUserData,
+        getUserData,
+      }}
+    >
+      {children}
+    </AppContext.Provider>
+  );
+};
